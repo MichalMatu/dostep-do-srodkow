@@ -1,0 +1,13 @@
+{
+  "name": "dostep-do-srodkow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "build:pages": "node scripts/build.mjs --pages",
+    "test": "node --test tests/*.test.js"
+  }
+}

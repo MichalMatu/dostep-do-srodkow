@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Blokada konta: co zrobić? | Dostęp do środków</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Przejdź do treści</a>
+  <header class="mast"><div class="wrap mast-inner">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="24" height="24"> Dostęp do środków</a>
+    <a href="#sources">Źródła i ograniczenia</a>
+  </div></header>
+  <main class="wrap" id="main">
+    <h1>Bank zablokował Ci<br class="wide-break"> dostęp do pieniędzy?</h1>
+    <p class="intro">Ustal, jaki zrobić pierwszy krok, i przygotuj pismo do banku. Nie musisz znać przyczyny blokady.</p>
+    <p>Wersja demonstracyjna. Nie jest usługą bankową ani poradą prawną.</p>
+    <p class="urgent-entry"><a href="#fraud-alert">Podejrzewasz oszustwo? Najpierw zabezpiecz konto.</a></p>
+    <div class="grid">
+      <section id="workspace" class="workspace" aria-label="Kreator pisma">
+        <p id="fallback">Do działania kreatora potrzebny jest JavaScript. Poniżej znajdziesz linki do oficjalnych poradników Rzecznika Finansowego.</p>
+        <ol class="steps" aria-label="Etapy kreatora" hidden>
+          <li aria-current="step"><span>1</span> Objawy</li><li><span>2</span> Co zrobić</li><li><span>3</span> Pismo</li>
+        </ol>
+        <form id="symptoms" class="panel" autocomplete="off" hidden>
+          <h2 tabindex="-1">Co nie działa?</h2>
+          <fieldset>
+            <legend>Wybierz objaw, który najlepiej pasuje.</legend>
+            <label class="choice"><input type="radio" name="symptom" value="account" required><span><strong>Nie mam dostępu do konta lub środków</strong><small>Nie działa logowanie, wypłata lub kilka funkcji.</small></span></label>
+            <label class="choice"><input type="radio" name="symptom" value="payment"><span><strong>Nie działa karta, przelew albo BLIK</strong><small>Problem z jedną metodą lub operacją.</small></span></label>
+            <label class="choice"><input type="radio" name="symptom" value="authority"><span><strong>Jest zawiadomienie o zajęciu lub informacja o organie</strong><small>Np. komornik, urząd lub prokuratura.</small></span></label>
+            <label class="choice"><input type="radio" name="symptom" value="fraud"><span><strong>Podejrzewam oszustwo</strong><small>Obca operacja lub ryzyko przejęcia dostępu.</small></span></label>
+            <label class="choice"><input type="radio" name="symptom" value="unknown"><span><strong>Nie wiem, co dokładnie zablokowano</strong></span></label>
+          </fieldset>
+          <div class="actions"><button type="submit">Pokaż, co zrobić <span aria-hidden="true">→</span></button></div>
+        </form>
+
+        <form id="guidance" class="panel" autocomplete="off" hidden>
+          <h2 tabindex="-1" id="route-title"></h2>
+          <p id="route-instruction" class="route"></p>
+          <p id="route-limit" class="muted"></p>
+          <h3>Co przygotować dla siebie</h3>
+          <ul id="checklist" class="checklist"></ul>
+          <fieldset>
+            <legend>Jakie pismo chcesz przygotować?</legend>
+            <label class="choice compact"><input type="radio" name="kind" value="inquiry" checked><span><strong>Prośbę o wyjaśnienie</strong><small>Chcę najpierw ustalić, co się stało.</small></span></label>
+            <label class="choice compact"><input type="radio" name="kind" value="complaint"><span><strong>Reklamację</strong><small>Zgłaszam zastrzeżenia i chcę wskazać, czego oczekuję.</small></span></label>
+          </fieldset>
+          <details id="starter-notes"><summary>Dodaj krótką notatkę do szkicu (opcjonalnie)</summary>
+            <label for="notes">Co się stało? Bez danych osobowych i danych płatniczych.</label>
+            <textarea id="notes" rows="3" maxlength="800" spellcheck="false" autocorrect="off" placeholder="Np. we wtorek płatność kartą została odrzucona, ale przelewy działały."></textarea>
+          </details>
+          <div class="actions"><button type="submit">Przygotuj pismo <span aria-hidden="true">→</span></button><button type="button" class="quiet" data-step="0">Wstecz</button></div>
+        </form>
+
+        <section id="letter" class="panel" hidden>
+          <h2 tabindex="-1">Sprawdź szkic przed wysłaniem</h2>
+          <ol class="handoff">
+            <li>Uzupełnij nawiasy i usuń fragmenty, które nie pasują do sprawy.</li>
+            <li>Wyślij pismo samodzielnie oficjalnym kanałem swojej instytucji. Zachowaj potwierdzenie oraz odpowiedź.</li>
+          </ol>
+          <label for="draft">Treść pisma</label>
+          <textarea id="draft" rows="15" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" maxlength="16000"></textarea>
+          <div class="actions export">
+            <button type="button" id="download">Pobierz plik TXT</button>
+            <button type="button" class="secondary" id="copy">Kopiuj tekst</button>
+            <button type="button" class="quiet" data-step="1">Wstecz</button>
+          </div>
+          <p id="export-status" role="status" class="status"></p>
+          <button type="button" id="reset" class="quiet erase">Wyczyść i zacznij od nowa</button>
+          <p class="next-note">Jeśli po reklamacji sprawa jest nadal nierozwiązana, sprawdź <a href="https://rf.gov.pl/wniosek-o-interwencje/">kiedy Rzecznik Finansowy może interweniować</a>.</p>
+        </section>
+      </section>
+
+      <aside class="aside" aria-label="Ważne informacje">
+        <section class="notice" id="fraud-alert" tabindex="-1">
+          <h2>Podejrzewasz oszustwo?</h2>
+          <p>Nie czekaj na pismo. Niezwłocznie skontaktuj się z bankiem przez jego oficjalną infolinię i zgłoś podejrzaną operację.</p>
+          <a href="https://finanse.uokik.gov.pl/nieautoryzowane-transakcje/uwazaj-nieautoryzowane-transakcje/">Co zrobić według UOKiK</a>
+        </section>
+        <section class="privacy">
+          <h2>Dane nie są wysyłane</h2>
+          <p>Szkic powstaje w tej karcie. Kreator nie zapisuje go po odświeżeniu. Kopiuj lub pobierz tylko, jeśli chcesz go zachować.</p>
+          <p><strong>Nie wpisuj</strong> PESEL-u, numeru karty, haseł ani kodów SMS.</p>
+        </section>
+      </aside>
+    </div>
+
+    <section class="sources" id="sources" aria-labelledby="sources-heading">
+      <h2 id="sources-heading">Źródła i ograniczenia</h2>
+      <p>To niezależny prototyp informacyjny. Nie ustala podstawy prawnej blokady, nie liczy terminów i nie wysyła pism. Pytania ustawowe, zajęcie albo decyzję organu warto omówić indywidualnie ze specjalistą.</p>
+      <ul>
+        <li><a href="https://rf.gov.pl/reklamacja-do-banku-lub-ubezpieczyciela-sprawdz-adres-mailowy-do-wysylki-i-terminy-odpowiedzi/">Rzecznik Finansowy: jak złożyć reklamację</a></li>
+        <li><a href="https://rf.gov.pl/wniosek-o-interwencje/">Rzecznik Finansowy: wniosek o interwencję</a></li>
+        <li><a href="https://finanse.uokik.gov.pl/nieautoryzowane-transakcje/uwazaj-nieautoryzowane-transakcje/">UOKiK: nieautoryzowane transakcje</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="wrap footer">Dostęp do środków. Prototyp do oceny, nie serwis banku ani urzędu.</footer>
+</body>
+</html>

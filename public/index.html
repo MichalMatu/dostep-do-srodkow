@@ -42,7 +42,7 @@
           <h2 tabindex="-1" id="route-title"></h2>
           <p id="route-instruction" class="route"></p>
           <p id="route-limit" class="muted"></p>
-          <h3>Co przygotować dla siebie</h3>
+          <h3>Co zachować w tej sprawie</h3>
           <ul id="checklist" class="checklist"></ul>
           <fieldset>
             <legend>Jakie pismo chcesz przygotować?</legend>
@@ -51,17 +51,17 @@
           </fieldset>
           <p class="muted">Jeśli pytania dotyczą jednego zdarzenia, zbierz je w jednym piśmie.</p>
           <details id="extra-topics">
-            <summary>Doprecyzuj, co jeszcze widzisz (opcjonalnie)</summary>
+            <summary>Dodaj pytania do pisma</summary>
             <fieldset>
-              <legend>Zaznacz tylko fakty dotyczące tej samej sprawy.</legend>
+              <legend>Zaznacz, co dotyczy tej sprawy. Dodamy odpowiednie pytania do pisma.</legend>
               <label class="choice compact"><input type="checkbox" name="additional" value="balance"><span>Saldo różni się od kwoty dostępnej</span></label>
-              <label class="choice compact"><input type="checkbox" name="additional" value="payment"><span>Widzę konkretną odrzuconą lub wstrzymaną operację</span></label>
+              <label class="choice compact"><input type="checkbox" name="additional" value="payment"><span>Bank odrzucił lub wstrzymał konkretną operację</span></label>
               <label class="choice compact"><input type="checkbox" name="additional" value="authority"><span>Mam zawiadomienie, w którym wskazano organ</span></label>
               <label class="choice compact"><input type="checkbox" name="additional" value="documents"><span>Bank prosił o dokumenty</span></label>
             </fieldset>
           </details>
           <details id="starter-notes"><summary>Dodaj krótką notatkę do szkicu (opcjonalnie)</summary>
-            <label for="notes">Co się stało? Bez danych osobowych i danych płatniczych.</label>
+            <label for="notes">Opisz zdarzenie bez danych osobowych i płatniczych.</label>
             <textarea id="notes" rows="3" maxlength="800" spellcheck="false" autocorrect="off" placeholder="Np. we wtorek płatność kartą została odrzucona, ale przelewy działały."></textarea>
           </details>
           <div class="actions"><button type="submit">Przygotuj pismo <span aria-hidden="true">→</span></button><button type="button" class="quiet" data-step="0">Wstecz</button></div>
@@ -106,7 +106,7 @@
       <p>Wybierz punkty, których bank nie wyjaśnił, i użyj numeru tej samej sprawy. Nie wklejaj odpowiedzi banku. Jeśli pismo organu wyznacza termin, nie odkładaj reakcji w oczekiwaniu na bank.</p>
       <form id="follow-up" autocomplete="off" hidden>
         <fieldset>
-          <legend>Czego nadal nie wiesz?</legend>
+          <legend>Czego bank nie wyjaśnił?</legend>
           <div id="missing-topics"></div>
         </fieldset>
         <div class="actions"><button type="submit">Przygotuj prośbę o uzupełnienie</button></div>

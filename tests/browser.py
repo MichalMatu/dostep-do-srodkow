@@ -64,11 +64,15 @@ try:
                     page.get_by_role("button", name="Wstecz").click()
                     expect(item).to_be_checked()
             page.get_by_role("radio", name="Reklamację").check()
+            page.locator("#extra-topics summary").click()
+            page.get_by_role("checkbox", name="Saldo różni się od kwoty dostępnej").check()
             page.get_by_text("Dodaj krótką notatkę do szkicu", exact=False).click()
             page.locator("#notes").fill("Test syntetyczny: <img src=outside.invalid>.")
             page.get_by_role("button", name="Przygotuj pismo").click()
             expect(page.get_by_role("heading", name="Sprawdź szkic przed wysłaniem")).to_be_focused()
             value = page.locator("#draft").input_value()
+            assert "Saldo i dostępne środki:" in value
+            assert "Dokumenty, o które poprosił bank:" not in value
             assert "Reklamacja" in value and "<img src=outside.invalid>" in value
             page.locator("#draft").fill("Treść testowa — bez danych.")
             page.get_by_role("button", name="Wstecz").click()

@@ -19,8 +19,6 @@
   </div></header>
   <main class="wrap" id="main">
     <h1>Bank zablokował Ci<br class="wide-break"> dostęp do pieniędzy?</h1>
-    <p class="intro">Wybierz, co widzisz. Dostaniesz pierwszy krok i gotowe pytania do banku. Nie musisz znać przyczyny blokady.</p>
-    <p class="scope-note">Wersja demonstracyjna. Nie jest usługą bankową ani poradą prawną.</p>
     <p class="urgent-entry"><a href="#fraud-alert">Podejrzewasz oszustwo? Najpierw skontaktuj się z bankiem.</a></p>
     <div class="grid">
       <section id="workspace" class="workspace" aria-label="Kreator pisma">
@@ -29,14 +27,13 @@
           <li aria-current="step"><span>1</span> Objawy</li><li><span>2</span> Co zrobić</li><li><span>3</span> Pismo</li>
         </ol>
         <form id="symptoms" class="panel" autocomplete="off" hidden>
-          <h2 tabindex="-1">Co nie działa?</h2>
-          <fieldset>
-            <legend>Wybierz objaw, który najlepiej pasuje.</legend>
+          <h2 id="symptoms-heading" tabindex="-1">Co nie działa?</h2>
+          <fieldset aria-labelledby="symptoms-heading">
             <label class="choice"><input type="radio" name="symptom" value="unknown" required><span><strong>Nie wiem, co dokładnie zablokowano</strong></span></label>
-            <label class="choice"><input type="radio" name="symptom" value="account"><span><strong>Nie mam dostępu do konta lub środków</strong><small>Nie działa logowanie, wypłata lub kilka funkcji.</small></span></label>
-            <label class="choice"><input type="radio" name="symptom" value="payment"><span><strong>Nie działa karta, przelew albo BLIK</strong><small>Problem z jedną metodą lub operacją.</small></span></label>
-            <label class="choice"><input type="radio" name="symptom" value="authority"><span><strong>Jest zawiadomienie o zajęciu lub informacja o organie</strong><small>Np. komornik, urząd lub prokuratura.</small></span></label>
-            <label class="choice"><input type="radio" name="symptom" value="fraud"><span><strong>Podejrzewam oszustwo</strong><small>Obca operacja lub ryzyko przejęcia dostępu.</small></span></label>
+            <label class="choice"><input type="radio" name="symptom" value="account"><span><strong>Nie mam dostępu do konta lub środków</strong></span></label>
+            <label class="choice"><input type="radio" name="symptom" value="payment"><span><strong>Nie działa karta, przelew albo BLIK</strong></span></label>
+            <label class="choice"><input type="radio" name="symptom" value="authority"><span><strong>Mam zawiadomienie o zajęciu lub decyzji organu</strong></span></label>
+            <label class="choice"><input type="radio" name="symptom" value="fraud"><span><strong>Podejrzewam oszustwo</strong></span></label>
           </fieldset>
           <div class="actions"><button type="submit">Pokaż, co zrobić <span aria-hidden="true">→</span></button></div>
         </form>
@@ -52,7 +49,7 @@
             <label class="choice compact"><input type="radio" name="kind" value="inquiry" checked><span><strong>Prośbę o wyjaśnienie</strong><small>Chcę najpierw ustalić, co się stało.</small></span></label>
             <label class="choice compact"><input type="radio" name="kind" value="complaint"><span><strong>Reklamację</strong><small>Zgłaszam zastrzeżenia i chcę wskazać, czego oczekuję.</small></span></label>
           </fieldset>
-          <p class="muted">Jeśli wszystko dotyczy tego samego zdarzenia, złóż jedno pismo. Pytania będą w osobnych punktach. Nie trzeba wysyłać reklamacji dla każdego możliwego powodu.</p>
+          <p class="muted">Jeśli pytania dotyczą jednego zdarzenia, zbierz je w jednym piśmie.</p>
           <details id="extra-topics">
             <summary>Doprecyzuj, co jeszcze widzisz (opcjonalnie)</summary>
             <fieldset>
@@ -98,7 +95,7 @@
         </section>
         <section class="privacy">
           <h2>Dane nie są wysyłane</h2>
-          <p>Szkic powstaje w tej karcie. Kreator nie zapisuje go po odświeżeniu. Kopiuj lub pobierz tylko, jeśli chcesz go zachować.</p>
+          <p>Po odświeżeniu szkic zniknie. Jeśli chcesz go zachować, skopiuj go lub pobierz.</p>
           <p><strong>Nie wpisuj</strong> PESEL-u, numeru karty, haseł ani kodów SMS.</p>
         </section>
       </aside>
@@ -106,7 +103,7 @@
 
     <section class="sources" id="bank-reply" aria-labelledby="bank-reply-heading">
       <h2 id="bank-reply-heading">Masz już odpowiedź banku?</h2>
-      <p>Porównaj ją z pytaniami. Jeśli brakuje odpowiedzi, wskaż brakujące punkty i użyj numeru tej samej sprawy. Nie wklejaj tutaj odpowiedzi banku. Jeśli w piśmie organu podano termin, nie czekaj na uzupełnienie od banku zamiast reagować na pismo.</p>
+      <p>Wybierz punkty, których bank nie wyjaśnił, i użyj numeru tej samej sprawy. Nie wklejaj odpowiedzi banku. Jeśli pismo organu wyznacza termin, nie odkładaj reakcji w oczekiwaniu na bank.</p>
       <form id="follow-up" autocomplete="off" hidden>
         <fieldset>
           <legend>Czego nadal nie wiesz?</legend>
@@ -120,15 +117,12 @@
 
     <section class="sources" id="sources" aria-labelledby="sources-heading">
       <h2 id="sources-heading">Źródła i ograniczenia</h2>
-      <p>To niezależny prototyp informacyjny. Nie ustala podstawy prawnej blokady, nie liczy terminów i nie wysyła pism. Więcej pism nie gwarantuje szybszej odpowiedzi, a część informacji może być chroniona. Pytania ustawowe, zajęcie albo decyzję organu warto omówić indywidualnie ze specjalistą.</p>
+      <p>To niezależny serwis informacyjny, nie porada prawna. Kreator nie ustala podstawy blokady ani nie wylicza terminów. Bank może nie móc ujawnić części informacji. W sprawie zajęcia lub decyzji organu warto skonsultować się ze specjalistą.</p>
       <ul>
         <li><a href="https://rf.gov.pl/reklamacja-do-banku-lub-ubezpieczyciela-sprawdz-adres-mailowy-do-wysylki-i-terminy-odpowiedzi/">Rzecznik Finansowy: jak złożyć reklamację</a></li>
-        <li><a href="https://rf.gov.pl/wniosek-o-interwencje/">Rzecznik Finansowy: wniosek o interwencję</a></li>
-        <li><a href="https://finanse.uokik.gov.pl/nieautoryzowane-transakcje/uwazaj-nieautoryzowane-transakcje/">UOKiK: nieautoryzowane transakcje</a></li>
       </ul>
     </section>
   </main>
   <pre id="print-letter"></pre>
-  <footer class="wrap footer">Dostęp do środków. Prototyp do oceny, nie serwis banku ani urzędu.</footer>
 </body>
 </html>

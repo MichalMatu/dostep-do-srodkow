@@ -1,6 +1,6 @@
 # Dostęp do środków
 
-Publiczny prototyp polskiego serwisu konsumenckiego. Zaczyna od objawu,
+Pierwsza wersja polskiego serwisu konsumenckiego. Zaczyna od objawu,
 pokazuje następny krok i tworzy edytowalny szkic pisma do instytucji.
 Nie diagnozuje przyczyn prawnych, nie liczy terminów i niczego nie wysyła.
 
@@ -16,7 +16,7 @@ npm run build       # statyczne pliki w dist/
 
 Docelowy statyczny host ma serwować wyłącznie zawartość `dist/`, nie całe
 repozytorium. ZIP do statycznego hostingu powinien mieć `index.html` w katalogu
-głównym. To wersja demonstracyjna, nie usługa bankowa ani porada prawna.
+głównym. Serwis nie jest usługą bankową ani poradą prawną.
 Przed wydaniem produkcyjnym potrzebne są przegląd prawny i audyt dostępności.
 
 ## GitHub Pages

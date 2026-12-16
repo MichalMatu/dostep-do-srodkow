@@ -43,6 +43,14 @@ try:
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.goto(url)
             expect(page.get_by_role("heading", level=1)).to_be_visible()
+            assert not page.get_by_text("wersja demonstracyjna", exact=False).count()
+            assert not page.get_by_text("prototyp", exact=False).count()
+            assert not page.locator("main > .intro").count()
+            expect(page.get_by_role("group", name="Co nie działa?")).to_be_visible()
+            if width <= 390:
+                expect(page.locator(".urgent-entry a")).to_be_visible()
+                assert page.get_by_role("radio", name="Nie wiem, co dokładnie zablokowano").bounding_box()["y"] < 480
+            expect(page.get_by_text("Nie wpisuj", exact=False)).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
             page.get_by_role("button", name="Pokaż, co zrobić").click()
             expect(page.get_by_role("heading", name="Co nie działa?")).to_be_visible()

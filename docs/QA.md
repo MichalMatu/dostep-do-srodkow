@@ -32,3 +32,14 @@ ręczne obejście odmowy schowka, przejście klawiszami, reset, brak ruchu
 poza lokalnym hostem i brak danych w localStorage/sessionStorage.
 Oficjalne źródła pozostały widoczne przy wyłączonym JavaScript.
 Nie sprawdzano hosta produkcyjnego ani nie wykonywano przeglądu prawnego.
+
+## Dalszy przebieg i druk
+
+Kolejne próby obejmują odpowiedź banku bez ujawniania jej treści,
+zaznaczenie brakujących punktów, eksport uzupełnienia, zachowanie
+ręcznej edycji przy powrocie i odmowę zastąpienia zmienionego szkicu.
+Przycisk „Drukuj pismo” otwiera okno systemowe. Papier i PDF zawierają
+tylko bieżący tekst, bez formularza i nawigacji. Test obejmuje pusty
+szkic, polskie znaki i dokument wielostronicowy; gdy dostępny jest
+pdftotext, weryfikuje zachowanie pierwszego i ostatniego wiersza
+i brak treści interfejsu w PDF. Fizyczna drukarka nie jest częścią testu.

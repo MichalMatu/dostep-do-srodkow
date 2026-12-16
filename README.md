@@ -30,11 +30,11 @@ odświeża pięć plików witryny w `docs/` bez modyfikowania dokumentacji.
 
 - Pięć odpowiedzi na pytanie o objaw, w tym brak wiedzy i podejrzenie oszustwa.
 - Pierwsze kroki i lista dowodów do przygotowania osobno, bez uploadu.
-- Prośba o wyjaśnienie albo reklamacja: własna edycja, schowek i pobranie TXT.
+- Prośba o wyjaśnienie albo reklamacja: edycja, kopiowanie, pobranie TXT i druk samego pisma.
 - Brak rejestracji, analityki, reklam, rankingu, zewnętrznych fontów i API.
 - Wpisana treść pozostaje w otwartej karcie; wyjście po pobraniu lub kopiowaniu
   tworzy kopię po stronie użytkownika. Log żądań hosta, jeśli występuje,
   nie jest tym samym co przechowywanie treści kreatora.
 
-Czytaj [architekturę](docs/ARCHITECTURE.md), [źródła i plan walidacji](docs/RESEARCH.md)
-oraz [odbiór UX i QA](docs/QA.md).
+Czytaj [architekturę](docs/ARCHITECTURE.md), [źródła i plan walidacji](docs/RESEARCH.md),
+[porównanie serwisów](docs/BENCHMARK.md), [podstawy i granice prawne](docs/LEGAL-BASIS.md) oraz [odbiór UX i QA](docs/QA.md).

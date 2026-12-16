@@ -29,8 +29,8 @@ export const guidance = Object.freeze({
   },
   unknown: {
     title: 'Zacznij od prośby o wyjaśnienie',
-    action: 'Skontaktuj się z instytucją oficjalnym kanałem. Poproś o opis zakresu ograniczenia i następny krok po Twojej stronie.',
-    limit: 'Nie musisz samodzielnie wybierać podstawy prawnej ani rozpoznawać rodzaju blokady.',
+    action: 'Nie musisz zgadywać rodzaju blokady. Możesz od razu zapytać bank na piśmie o zakres, podstawę w możliwym zakresie i następny krok. Nie musisz czekać na odpowiedź z infolinii, jeśli chcesz już złożyć reklamację.',
+    limit: 'Odpowiedź może nie zawierać chronionych szczegółów. Sam brak informacji nie oznacza, że zastosowano konkretny rodzaj blokady.',
     fact: 'Nie wiem, jakiego rodzaju ograniczenie dotyczy moich usług.',
     records: ['Kiedy po raz pierwszy pojawił się problem.', 'Co udało się zrobić, a co nie.', 'Komunikaty i odpowiedzi instytucji, jeśli są dostępne.'],
   },
@@ -40,16 +40,59 @@ export function getGuidance(symptom) {
   return Object.hasOwn(guidance, symptom) ? guidance[symptom] : guidance.unknown;
 }
 
-export function buildDraft({ symptom, kind, notes = '' }) {
+const topics = Object.freeze({
+  balance: 'Saldo i dostępne środki',
+  payment: 'Status konkretnej operacji',
+  authority: 'Organ i zawiadomienie',
+  documents: 'Dokumenty, o które poprosił bank',
+});
+
+export const followUpTopics = Object.freeze({
+  scope: 'Zakres ograniczenia',
+  category: 'Rodzaj lub podstawa ograniczenia',
+  action: 'Następny krok',
+  ...topics,
+});
+
+const questions = Object.freeze({
+  scope: 'Co dokładnie jest ograniczone: dostęp do bankowości, karta, konkretna operacja czy możliwość dysponowania środkami? Od kiedy, w jakim zakresie i jaka część środków, jeśli dotyczy, pozostaje dostępna?',
+  category: 'Jaka jest kategoria ograniczenia i możliwa do podania podstawa? Czy chodzi o decyzję instytucji, wykonanie działania organu czy problem związany z konkretną operacją? Proszę podać informacje wyłącznie w zakresie dopuszczonym prawem.',
+  action: 'Co mogę teraz zrobić? Jakie dane lub dokumenty są potrzebne, w jakim oficjalnym kanale i kiedy mogę spodziewać się następnej informacji, jeśli da się to określić?',
+  balance: 'Z czego wynika różnica między saldem a dostępną kwotą? Czy widoczna pozycja jest rezerwacją przy płatności, rozliczoną operacją czy innym ograniczeniem? Proszę o informację o dalszym rozliczeniu lub zwolnieniu kwoty, jeśli można ją podać.',
+  payment: 'Czy wskazane zlecenie odrzucono, nadal jest w toku, czy nie zostało wykonane z innej przyczyny? Jeśli informacja może być przekazana, proszę o przyczynę i sposób sprostowania ewentualnego błędu.',
+  authority: 'Czy otrzymane przeze mnie zawiadomienie dotyczy tego ograniczenia? Jeśli można udzielić tych informacji, proszę o wskazanie właściwego organu, podstawy i danych dokumentu, które pomogą ustalić dalszą drogę.',
+  documents: 'Których dokumentów nadal brakuje? Proszę wskazać ich zakres, bezpieczny kanał dostarczenia i sposób potwierdzenia odbioru.',
+});
+
+const topicDefaults = Object.freeze({ payment: 'payment', authority: 'authority' });
+
+function selectedKeys(values, dictionary) {
+  return Array.isArray(values) ? [...new Set(values.filter(key => Object.hasOwn(dictionary, key)))] : [];
+}
+
+function numbered(keys) {
+  return keys.map((key, index) => (index + 1) + '. ' + followUpTopics[key] + ': ' + questions[key]);
+}
+
+export function buildFollowUp(missing) {
+  const keys = selectedKeys(missing, followUpTopics);
+  if (!keys.length) return '';
+  return [
+    '[Miejscowość i data]', 'Do: [nazwa instytucji]', '', 'Prośba o uzupełnienie odpowiedzi',
+    '', 'Dotyczy: [numer poprzedniej sprawy, data pisma i odpowiedzi, jeśli są dostępne].',
+    'Dziękuję za odpowiedź. Proszę o uzupełnienie poniższych kwestii, w zakresie dopuszczonym prawem:',
+    '', ...numbered(keys), '', 'Jeśli szczegółów nie można przekazać, proszę wskazać, jakie działania mogę podjąć w tej samej sprawie.',
+    'Ta prośba nie dotyczy punktów, na które już udzielono odpowiedzi.', '',
+    '[Dane wymagane przez instytucję dodaj w jej oficjalnym kanale.]',
+  ].join('\n');
+}
+
+export function buildDraft({ symptom, kind, notes = '', additional = [] }) {
   const advice = getGuidance(symptom);
   const complaint = kind === 'complaint';
   const userNote = typeof notes === 'string' ? notes.trim().slice(0, 800) : '';
-  const requests = [
-    '1. Proszę wskazać, jakie usługi i operacje są objęte ograniczeniem.',
-    '2. Proszę, w zakresie dopuszczonym przepisami, wyjaśnić przyczynę ograniczenia oraz wskazać działania, które mogę podjąć.',
-    '3. Proszę o potwierdzenie przyjęcia pisma i przekazanie odpowiedzi.',
-  ];
-  if (symptom === 'authority') requests.push('4. Jeśli instytucja może udzielić tej informacji, proszę o wskazanie organu i oznaczenia sprawy.');
+  const defaults = Object.hasOwn(topicDefaults, symptom) ? [topicDefaults[symptom]] : [];
+  const keys = [...new Set(['scope', 'category', 'action', ...defaults, ...selectedKeys(additional, topics)])];
   return [
     '[Miejscowość i data]',
     'Do: [nazwa instytucji]',
@@ -60,7 +103,9 @@ export function buildDraft({ symptom, kind, notes = '' }) {
     userNote || '[Wpisz datę wystąpienia problemu, komunikat i opis zdarzenia.]',
     ...(complaint ? ['[Wskaż, z czym się nie zgadzasz i jakiego rozwiązania oczekujesz.]'] : []),
     '',
-    ...requests,
+    'Proszę odnieść się do każdego z poniższych punktów w zakresie dopuszczonym prawem.',
+    ...numbered(keys),
+    'Proszę o potwierdzenie przyjęcia pisma i o numer sprawy, jeśli został nadany. Jeżeli nie można podać szczegółów, proszę wskazać możliwy kolejny krok.',
     '',
     '[Dane wymagane przez instytucję dodaj w jej oficjalnym kanale.]',
     '[Podpis, jeżeli jest wymagany w wybranym kanale]',

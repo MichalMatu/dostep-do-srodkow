@@ -1,6 +1,7 @@
 """Browser acceptance for the static MVP. Requires Playwright (Python) and Chromium."""
 from pathlib import Path
-from subprocess import Popen
+from subprocess import Popen, check_output
+from shutil import which
 from urllib.request import urlopen
 import os
 import socket
@@ -45,15 +46,15 @@ try:
             assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
             page.get_by_role("button", name="Pokaż, co zrobić").click()
             expect(page.get_by_role("heading", name="Co nie działa?")).to_be_visible()
-            for i, heading in enumerate(expected):
-                radios = page.locator('#symptoms input[type="radio"]')
-                radios.nth(i).check()
+            for i, (symptom, heading) in enumerate(zip(["account", "payment", "authority", "fraud", "unknown"], expected)):
+                item = page.locator(f'#symptoms input[type="radio"][value="{symptom}"]')
+                item.check()
                 page.get_by_role("button", name="Pokaż, co zrobić").click()
                 expect(page.get_by_role("heading", name=heading)).to_be_focused()
                 assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
                 if i < len(expected) - 1:
                     page.get_by_role("button", name="Wstecz").click()
-                    expect(radios.nth(i)).to_be_checked()
+                    expect(item).to_be_checked()
             page.get_by_role("radio", name="Reklamację").check()
             page.get_by_text("Dodaj krótką notatkę do szkicu", exact=False).click()
             page.locator("#notes").fill("Test syntetyczny: <img src=outside.invalid>.")
@@ -108,6 +109,69 @@ try:
         expect(page.locator("#draft")).to_be_focused()
         assert page.locator("#draft").evaluate("(el) => el.selectionEnd === el.value.length")
         page.close()
+        page = browser.new_page(viewport={"width": 390, "height": 844}, accept_downloads=True)
+        page.goto(url)
+        page.get_by_role("link", name="Mam odpowiedź banku").click()
+        follow_button = page.get_by_role("button", name="Przygotuj prośbę o uzupełnienie")
+        follow_button.click()
+        expect(page.locator("#follow-status")).to_contain_text("przynajmniej jedną kwestię")
+        expect(page.get_by_role("checkbox", name="Zakres ograniczenia")).to_be_focused()
+        page.get_by_role("checkbox", name="Następny krok").check()
+        follow_button.click()
+        expect(page.get_by_role("heading", name="Sprawdź szkic przed wysłaniem")).to_be_focused()
+        draft = page.locator("#draft")
+        assert "numer poprzedniej sprawy" in draft.input_value()
+        assert "Następny krok:" in draft.input_value()
+        assert "Zakres ograniczenia:" not in draft.input_value()
+        draft.fill("Edytowany szkic uzupełnienia.")
+        page.get_by_role("button", name="Wróć do odpowiedzi banku").click()
+        follow_button.click()
+        expect(draft).to_have_value("Edytowany szkic uzupełnienia.")
+        with page.expect_download() as downloaded:
+            page.get_by_role("button", name="Pobierz plik TXT").click()
+        assert downloaded.value.suggested_filename == "uzupelnienie-odpowiedzi.txt"
+        assert Path(downloaded.value.path()).read_text() == "Edytowany szkic uzupełnienia."
+        page.get_by_role("button", name="Wróć do odpowiedzi banku").click()
+        page.get_by_role("checkbox", name="Zakres ograniczenia").check()
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        follow_button.click()
+        expect(draft).to_have_value("Edytowany szkic uzupełnienia.")
+        page.close()
+        print("PASS follow-up: validation, exact missing item, TXT, preserve edits, cancel replacement")
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.add_init_script('window.print = () => { window.printAsked = true; };')
+        page.goto(url)
+        page.get_by_role("radio", name="Nie wiem, co dokładnie zablokowano").check()
+        page.get_by_role("button", name="Pokaż, co zrobić").click()
+        page.get_by_role("button", name="Przygotuj pismo").click()
+        draft = page.locator("#draft")
+        draft.fill("")
+        page.get_by_role("button", name="Drukuj pismo").click()
+        expect(page.get_by_role("status")).to_contain_text("przed wydrukiem")
+        assert not page.evaluate("window.printAsked === true")
+        sample = "Treść pisma testowego.\n" + ("Wielostronicowy wiersz tekstu.\n" * 130) + "Koniec pisma."
+        draft.fill(sample)
+        page.get_by_role("button", name="Drukuj pismo").click()
+        assert page.evaluate("window.printAsked") is True
+        expect(page.locator("#print-letter")).to_be_hidden()
+        page.emulate_media(media="print")
+        expect(page.locator("#print-letter")).to_be_visible()
+        assert page.locator("#print-letter").text_content() == sample
+        expect(page.locator("#main")).to_be_hidden()
+        expect(page.locator(".mast")).to_be_hidden()
+        pdf = page.pdf()
+        assert len(pdf) > 10000
+        if which("pdftotext"):
+            extracted = check_output(["pdftotext", "-layout", "-", "-"], input=pdf).decode()
+            assert "Treść pisma testowego." in extracted and "Koniec pisma." in extracted
+            assert "Podejrzewasz oszustwo" not in extracted and "Pobierz plik TXT" not in extracted
+            assert extracted.count("Wielostronicowy wiersz tekstu.") == 130
+            assert extracted.count("\f") >= 2
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        assert page.locator("#print-letter").text_content() == ""
+        assert not page.evaluate("document.body.classList.contains('print-letter-only')")
+        page.close()
+        print("PASS print: empty validation, edited text, print-only layout, multi-page PDF, cleanup")
         page = browser.new_page(java_script_enabled=False)
         page.goto(url)
         expect(page.get_by_text("Do działania kreatora potrzebny jest JavaScript.", exact=False)).to_be_visible()

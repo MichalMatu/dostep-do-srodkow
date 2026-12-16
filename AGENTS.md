@@ -16,5 +16,5 @@
 - Brak automatycznej publikacji i GitHub Actions. Nie wysyłaj pism ani
   wniosków z projektu. Ranking i monetyzacja nie należą do MVP.
 - Przed odbiorem: npm test, npm run build, scenariusz w przeglądarce przy
-  szerokości 390 i 1440 px, brak danych w ruchu, sprawdzenie pliku TXT i resetu.
+  szerokości 390 i 1440 px, brak danych w ruchu, sprawdzenie druku pisma i resetu.
 - Raportuj oddzielnie: testy lokalne, odbiór przeglądarkowy i wdrożenie.

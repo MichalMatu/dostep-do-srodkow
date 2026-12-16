@@ -7,8 +7,7 @@ wyłącznie publiczne pliki aplikacji.
 Odbiór przeglądarkowy: użyj Python Playwright oraz Chromium,
 np. `CHROMIUM_PATH=/ścieżka/do/chromium python tests/browser.py`.
 Skrypt nie modyfikuje zewnętrznych usług. Testuje lokalny serwer, wyłącznie
-syntetyczne wpisy, 320/390/768/1440 px, wszystkie ścieżki, fokus i overflow,
-treść pobrania, schowek, reset i odświeżenie. Pełny audyt dostępności z
+syntetyczne wpisy, 320/390/768/1440 px, wszystkie ścieżki, fokus, brak przewijania w poziomie, układ akcji druku, PDF, reset i odświeżenie. Pełny audyt dostępności z
 czytnikiem ekranu oraz fizyczne telefony pozostają osobnym odbiorem.
 
 ## Review według no-slop-ui
@@ -43,3 +42,10 @@ tylko bieżący tekst, bez formularza i nawigacji. Test obejmuje pusty
 szkic, polskie znaki i dokument wielostronicowy; gdy dostępny jest
 pdftotext, weryfikuje zachowanie pierwszego i ostatniego wiersza
 i brak treści interfejsu w PDF. Fizyczna drukarka nie jest częścią testu.
+
+## Akcje edytora
+
+Przy edytorze jest jedna główna akcja: „Drukuj pismo”. PDF można
+zapisać w oknie drukowania przeglądarki. Wstecz i reset są akcjami
+pomocniczymi. Testy pobierania TXT i schowka opisane wyżej dotyczą
+poprzednich wersji aplikacji.

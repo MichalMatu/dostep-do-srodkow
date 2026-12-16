@@ -9,7 +9,7 @@ const followUp = document.querySelector('#follow-up');
 const followStatus = document.querySelector('#follow-status');
 const back = document.querySelector('#letter [data-step]');
 const topics = document.querySelector('#missing-topics');
-let exportingFollowUp = false;
+let isFollowUp = false;
 for (const [key, name] of Object.entries(followUpTopics)) {
   const box = document.createElement('input');
   box.type = 'checkbox';
@@ -73,7 +73,7 @@ forms[1].addEventListener('submit', event => {
   };
   const key = 'first:' + JSON.stringify(input);
   if (!activateDraft(key, buildDraft(input))) return;
-  exportingFollowUp = false;
+  isFollowUp = false;
   back.textContent = 'Wstecz';
   state.textContent = '';
   step(2);
@@ -90,7 +90,7 @@ followUp.addEventListener('submit', event => {
     return;
   }
   if (!activateDraft('follow:' + JSON.stringify(missing), next)) return;
-  exportingFollowUp = true;
+  isFollowUp = true;
   back.textContent = 'Wróć do odpowiedzi banku';
   followStatus.hidden = true;
   state.textContent = '';
@@ -99,7 +99,7 @@ followUp.addEventListener('submit', event => {
 
 for (const button of document.querySelectorAll('[data-step]')) {
   button.addEventListener('click', () => {
-    if (button === back && exportingFollowUp) {
+    if (button === back && isFollowUp) {
       // Keep the draft in the same card; returning to the topic list does not erase it.
       followUp.querySelector('input').focus();
       return;
@@ -107,39 +107,6 @@ for (const button of document.querySelectorAll('[data-step]')) {
     step(Number(button.dataset.step));
   });
 }
-
-document.querySelector('#copy').addEventListener('click', async () => {
-  if (!draft.value.trim()) {
-    state.textContent = 'Szkic jest pusty. Wpisz treść przed skopiowaniem.';
-    draft.focus();
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(draft.value);
-    state.textContent = 'Skopiowano treść pisma.';
-  } catch {
-    draft.focus();
-    draft.select();
-    state.textContent = 'Tekst zaznaczony. Skopiuj go poleceniem kopiowania w przeglądarce.';
-  }
-});
-
-document.querySelector('#download').addEventListener('click', () => {
-  if (!draft.value.trim()) {
-    state.textContent = 'Szkic jest pusty. Wpisz treść przed pobraniem.';
-    draft.focus();
-    return;
-  }
-  const link = document.createElement('a');
-  const url = URL.createObjectURL(new Blob([draft.value], { type: 'text/plain;charset=utf-8' }));
-  link.href = url;
-  link.download = exportingFollowUp ? 'uzupelnienie-odpowiedzi.txt' : 'pismo-do-instytucji.txt';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  state.textContent = 'Rozpoczęto pobieranie pliku TXT.';
-});
 
 const printLetter = document.querySelector('#print-letter');
 
@@ -173,7 +140,7 @@ function clear() {
   clearPrint();
   followStatus.textContent = '';
   followStatus.hidden = true;
-  exportingFollowUp = false;
+  isFollowUp = false;
   back.textContent = 'Wstecz';
   notes.value = '';
   draft.value = '';

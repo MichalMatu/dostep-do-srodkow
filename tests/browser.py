@@ -35,7 +35,7 @@ try:
                     "Sprawdź, kto wskazany jest w zawiadomieniu", "Zgłoś podejrzenie oszustwa od razu",
                     "Zacznij od prośby o wyjaśnienie"]
         for width in [320, 390, 768, 1440]:
-            context = browser.new_context(viewport={"width": width, "height": 900}, accept_downloads=True)
+            context = browser.new_context(viewport={"width": width, "height": 900})
             page = context.new_page()
             remote = []
             errors = []
@@ -79,14 +79,12 @@ try:
             page.get_by_role("button", name="Przygotuj pismo").click()
             expect(page.locator("#draft")).to_have_value("Treść testowa — bez danych.")
             assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
-            with page.expect_download() as downloaded:
-                page.get_by_role("button", name="Pobierz plik TXT").click()
-            assert downloaded.value.suggested_filename == "pismo-do-instytucji.txt"
-            assert Path(downloaded.value.path()).read_text() == "Treść testowa — bez danych."
-            context.grant_permissions(["clipboard-read", "clipboard-write"])
-            page.get_by_role("button", name="Kopiuj tekst").click()
-            expect(page.get_by_role("status")).to_have_text("Skopiowano treść pisma.")
-            assert page.evaluate("navigator.clipboard.readText()") == "Treść testowa — bez danych."
+            expect(page.locator("#copy, #download")).to_have_count(0)
+            print_action = page.get_by_role("button", name="Drukuj pismo")
+            expect(print_action).to_be_visible()
+            assert print_action.bounding_box()["y"] < page.get_by_role("button", name="Wstecz").bounding_box()["y"]
+            if width <= 390:
+                assert abs(print_action.bounding_box()["width"] - page.locator("#draft").bounding_box()["width"]) <= 2
             page.get_by_role("button", name="Wyczyść i zacznij od nowa").click()
             expect(page.locator('#symptoms input[type="radio"]:checked')).to_have_count(0)
             expect(page.locator("#notes")).to_have_value("")
@@ -108,20 +106,18 @@ try:
                 page.mouse.move(0, 0)
                 page.screenshot(path=str(target / f"home-{width}.png"))
             context.close()
-            print(f"PASS {width}px: five routes, keyboard focus, no overflow, export, privacy, reset")
+            print(f"PASS {width}px: five routes, keyboard focus, no overflow, print action, privacy, reset")
         page = browser.new_page(java_script_enabled=True)
-        page.add_init_script('Object.defineProperty(navigator, "clipboard", {value: undefined})')
+        page.add_init_script("window.print = () => { window.printAsked = true; };")
         page.goto(url)
         page.get_by_role("radio", name="Nie wiem, co dokładnie zablokowano").focus()
         page.keyboard.press("Space")
         page.get_by_role("button", name="Pokaż, co zrobić").press("Enter")
         page.get_by_role("button", name="Przygotuj pismo").press("Enter")
-        page.get_by_role("button", name="Kopiuj tekst").press("Enter")
-        expect(page.get_by_role("status")).to_contain_text("Tekst zaznaczony")
-        expect(page.locator("#draft")).to_be_focused()
-        assert page.locator("#draft").evaluate("(el) => el.selectionEnd === el.value.length")
+        page.get_by_role("button", name="Drukuj pismo").press("Enter")
+        assert page.evaluate("window.printAsked") is True
         page.close()
-        page = browser.new_page(viewport={"width": 390, "height": 844}, accept_downloads=True)
+        page = browser.new_page(viewport={"width": 390, "height": 844})
         page.goto(url)
         page.get_by_role("link", name="Mam odpowiedź banku").click()
         follow_button = page.get_by_role("button", name="Przygotuj prośbę o uzupełnienie")
@@ -139,17 +135,18 @@ try:
         page.get_by_role("button", name="Wróć do odpowiedzi banku").click()
         follow_button.click()
         expect(draft).to_have_value("Edytowany szkic uzupełnienia.")
-        with page.expect_download() as downloaded:
-            page.get_by_role("button", name="Pobierz plik TXT").click()
-        assert downloaded.value.suggested_filename == "uzupelnienie-odpowiedzi.txt"
-        assert Path(downloaded.value.path()).read_text() == "Edytowany szkic uzupełnienia."
+        page.evaluate("window.print = () => { window.printAsked = true; };")
+        page.get_by_role("button", name="Drukuj pismo").click()
+        assert page.evaluate("window.printAsked") is True
+        assert page.locator("#print-letter").text_content() == "Edytowany szkic uzupełnienia."
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
         page.get_by_role("button", name="Wróć do odpowiedzi banku").click()
         page.get_by_role("checkbox", name="Zakres ograniczenia").check()
         page.once("dialog", lambda dialog: dialog.dismiss())
         follow_button.click()
         expect(draft).to_have_value("Edytowany szkic uzupełnienia.")
         page.close()
-        print("PASS follow-up: validation, exact missing item, TXT, preserve edits, cancel replacement")
+        print("PASS follow-up: validation, exact missing item, print, preserve edits, cancel replacement")
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.add_init_script('window.print = () => { window.printAsked = true; };')
         page.goto(url)
@@ -176,7 +173,7 @@ try:
         if which("pdftotext"):
             extracted = check_output(["pdftotext", "-layout", "-", "-"], input=pdf).decode()
             assert "Treść pisma testowego." in extracted and "Koniec pisma." in extracted
-            assert "Podejrzewasz oszustwo" not in extracted and "Pobierz plik TXT" not in extracted
+            assert "Podejrzewasz oszustwo" not in extracted and "Drukuj pismo" not in extracted
             assert extracted.count("Wielostronicowy wiersz tekstu.") == 130
             assert extracted.count("\f") >= 2
         page.evaluate("window.dispatchEvent(new Event('afterprint'))")
@@ -189,7 +186,7 @@ try:
         expect(page.get_by_text("Do działania kreatora potrzebny jest JavaScript.", exact=False)).to_be_visible()
         expect(page.get_by_role("link", name="Rzecznik Finansowy: jak złożyć reklamację")).to_be_visible()
         page.close()
-        print("PASS keyboard flow, denied clipboard fallback and JavaScript-disabled source links")
+        print("PASS keyboard flow, print keyboard action and JavaScript-disabled source links")
         browser.close()
 finally:
     process.terminate()

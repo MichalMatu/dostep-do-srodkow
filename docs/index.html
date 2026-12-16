@@ -75,14 +75,14 @@
           </ol>
           <label for="draft">Treść pisma</label>
           <textarea id="draft" rows="15" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" maxlength="16000"></textarea>
-          <div class="actions export">
-            <button type="button" id="download">Pobierz plik TXT</button>
-            <button type="button" class="secondary" id="copy">Kopiuj tekst</button>
-            <button type="button" class="secondary" id="print">Drukuj pismo</button>
-            <button type="button" class="quiet" data-step="1">Wstecz</button>
+          <div class="actions print-actions">
+            <button type="button" id="print">Drukuj pismo</button>
           </div>
           <p id="export-status" role="status" class="status"></p>
-          <button type="button" id="reset" class="quiet erase">Wyczyść i zacznij od nowa</button>
+          <div class="actions letter-tools">
+            <button type="button" class="quiet" data-step="1">Wstecz</button>
+            <button type="button" id="reset" class="quiet">Wyczyść i zacznij od nowa</button>
+          </div>
           <p class="next-note"><a href="#bank-reply">Masz już odpowiedź? Sprawdź, czego zabrakło.</a></p>
         </section>
       </section>
@@ -95,7 +95,7 @@
         </section>
         <section class="privacy">
           <h2>Dane nie są wysyłane</h2>
-          <p>Po odświeżeniu szkic zniknie. Jeśli chcesz go zachować, skopiuj go lub pobierz.</p>
+          <p>Po odświeżeniu szkic zniknie. W oknie drukowania możesz zapisać go jako PDF, jeśli przeglądarka udostępnia tę opcję.</p>
           <p><strong>Nie wpisuj</strong> PESEL-u, numeru karty, haseł ani kodów SMS.</p>
         </section>
       </aside>

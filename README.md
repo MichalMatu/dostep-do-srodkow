@@ -30,9 +30,9 @@ odświeża pięć plików witryny w `docs/` bez modyfikowania dokumentacji.
 
 - Pięć odpowiedzi na pytanie o objaw, w tym brak wiedzy i podejrzenie oszustwa.
 - Pierwsze kroki i lista dowodów do przygotowania osobno, bez uploadu.
-- Prośba o wyjaśnienie albo reklamacja: edycja, kopiowanie, pobranie TXT i druk samego pisma.
+- Prośba o wyjaśnienie albo reklamacja: edycja i druk samego pisma; PDF przez okno drukowania przeglądarki.
 - Brak rejestracji, analityki, reklam, rankingu, zewnętrznych fontów i API.
-- Wpisana treść pozostaje w otwartej karcie; wyjście po pobraniu lub kopiowaniu
+- Wpisana treść pozostaje w otwartej karcie; wydruk lub zapis PDF
   tworzy kopię po stronie użytkownika. Log żądań hosta, jeśli występuje,
   nie jest tym samym co przechowywanie treści kreatora.
 

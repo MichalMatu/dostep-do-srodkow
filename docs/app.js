@@ -1,15 +1,28 @@
 import { buildDraft, buildFollowUp, followUpTopics, getGuidance } from './guide.js';
 
-const forms = [document.querySelector('#symptoms'), document.querySelector('#guidance'), document.querySelector('#letter')];
-const steps = [...document.querySelectorAll('.steps li')];
+const main = document.querySelector('#main');
+const title = document.querySelector('#page-title');
+const switchLink = document.querySelector('#flow-switch');
+const symptoms = document.querySelector('#symptoms');
+const guidance = document.querySelector('#guidance');
+const reply = document.querySelector('#bank-reply');
+const letter = document.querySelector('#letter');
+const followUp = document.querySelector('#follow-up');
+const followStatus = document.querySelector('#follow-status');
+const steps = document.querySelector('.steps');
 const notes = document.querySelector('#notes');
 const draft = document.querySelector('#draft');
 const state = document.querySelector('#export-status');
-const followUp = document.querySelector('#follow-up');
-const followStatus = document.querySelector('#follow-status');
-const back = document.querySelector('#letter [data-step]');
+const back = letter.querySelector('[data-step]');
 const topics = document.querySelector('#missing-topics');
-let isFollowUp = false;
+const urgent = document.querySelector('.urgent-entry');
+const printLetter = document.querySelector('#print-letter');
+
+const fresh = stage => ({ stage, key: null, baseline: '', text: '' });
+const flows = { first: fresh('symptoms'), reply: fresh('bank-reply') };
+const modeFromLocation = () => location.hash === '#bank-reply' ? 'reply' : 'first';
+let mode = modeFromLocation();
+
 for (const [key, name] of Object.entries(followUpTopics)) {
   const box = document.createElement('input');
   box.type = 'checkbox';
@@ -20,38 +33,51 @@ for (const [key, name] of Object.entries(followUpTopics)) {
   label.append(box, document.createTextNode(name));
   topics.append(label);
 }
-followUp.hidden = false;
-let draftKey = null;
-let draftBaseline = '';
 
-function activateDraft(key, content) {
-  if (key === draftKey) return true;
-  if (draftKey !== null && draft.value !== draftBaseline &&
-      !window.confirm('Zmiana pisma zastąpi tekst, który już edytowano. Kontynuować?')) return false;
-  draftKey = key;
-  draftBaseline = content;
-  draft.value = content;
-  return true;
-}
-
-function step(index) {
-  forms.forEach((section, i) => { section.hidden = i !== index; });
-  steps.forEach((element, i) => {
-    if (i === index) element.setAttribute('aria-current', 'step');
-    else element.removeAttribute('aria-current');
+function show({ focus = true, switching = false } = {}) {
+  const { stage, text } = flows[mode];
+  const replying = mode === 'reply';
+  for (const panel of [symptoms, guidance, reply, letter]) panel.hidden = panel.id !== stage;
+  main.dataset.stage = stage;
+  title.textContent = replying ? 'Mam odpowiedź banku' : 'Bank zablokował Ci dostęp do pieniędzy?';
+  switchLink.textContent = replying ? 'Pierwsze pismo' : 'Mam odpowiedź banku';
+  switchLink.hash = replying ? '#first-letter' : '#bank-reply';
+  urgent.hidden = replying;
+  steps.hidden = replying;
+  const index = ['symptoms', 'guidance', 'letter'].indexOf(stage);
+  Array.from(steps.children).forEach((item, i) => {
+    if (!replying && i === index) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
   });
-  const heading = forms[index].querySelector('h2');
-  heading.focus({ preventScroll: true });
-  heading.scrollIntoView({ block: 'center' });
+  document.querySelector('#letter-heading').textContent = replying
+    ? 'Sprawdź uzupełnienie przed wysłaniem' : 'Sprawdź szkic przed wysłaniem';
+  back.textContent = replying ? 'Wróć do pytań' : 'Wstecz';
+  state.textContent = '';
+  clearPrint();
+  draft.value = stage === 'letter' ? text : '';
+  if (focus) {
+    const heading = document.getElementById(stage).querySelector('h2');
+    heading.focus({ preventScroll: true });
+    (switching ? main : heading).scrollIntoView({ block: 'start' });
+  }
 }
 
-function selected(form, field) {
-  return new FormData(form).get(field);
+function openDraft(key, content) {
+  const flow = flows[mode];
+  if (key !== flow.key) {
+    if (flow.key !== null && flow.text !== flow.baseline &&
+        !window.confirm('Zmiana pytań zastąpi tekst, który już edytowano. Kontynuować?')) return;
+    Object.assign(flow, { key, baseline: content, text: content });
+  }
+  flow.stage = 'letter';
+  show();
 }
 
-forms[0].addEventListener('submit', event => {
+draft.addEventListener('input', () => { flows[mode].text = draft.value; });
+
+symptoms.addEventListener('submit', event => {
   event.preventDefault();
-  const advice = getGuidance(selected(forms[0], 'symptom'));
+  const advice = getGuidance(new FormData(symptoms).get('symptom'));
   document.querySelector('#route-title').textContent = advice.title;
   document.querySelector('#route-instruction').textContent = advice.action;
   document.querySelector('#route-limit').textContent = advice.limit;
@@ -60,58 +86,46 @@ forms[0].addEventListener('submit', event => {
     row.textContent = item;
     return row;
   }));
-  step(1);
+  flows.first.stage = 'guidance';
+  show();
 });
 
-forms[1].addEventListener('submit', event => {
+guidance.addEventListener('submit', event => {
   event.preventDefault();
+  const values = new FormData(guidance);
   const input = {
-    symptom: selected(forms[0], 'symptom'),
-    kind: selected(forms[1], 'kind'),
+    symptom: new FormData(symptoms).get('symptom'),
+    kind: values.get('kind'),
     notes: notes.value,
-    additional: new FormData(forms[1]).getAll('additional'),
+    additional: values.getAll('additional'),
   };
-  const key = 'first:' + JSON.stringify(input);
-  if (!activateDraft(key, buildDraft(input))) return;
-  isFollowUp = false;
-  back.textContent = 'Wstecz';
-  state.textContent = '';
-  step(2);
+  openDraft(JSON.stringify(input), buildDraft(input));
 });
 
+followUp.addEventListener('change', () => { followStatus.textContent = ''; });
 followUp.addEventListener('submit', event => {
   event.preventDefault();
   const missing = new FormData(followUp).getAll('missing');
-  const next = buildFollowUp(missing);
-  if (!next) {
-    followStatus.hidden = false;
-    followStatus.textContent = 'Zaznacz przynajmniej jedną kwestię, której odpowiedź nie wyjaśnia.';
+  const content = buildFollowUp(missing);
+  if (!content) {
+    followStatus.textContent = 'Zaznacz przynajmniej jedno pytanie.';
     topics.querySelector('input').focus();
     return;
   }
-  if (!activateDraft('follow:' + JSON.stringify(missing), next)) return;
-  isFollowUp = true;
-  back.textContent = 'Wróć do odpowiedzi banku';
-  followStatus.hidden = true;
-  state.textContent = '';
-  step(2);
+  openDraft(JSON.stringify(missing), content);
 });
 
-for (const button of document.querySelectorAll('[data-step]')) {
-  button.addEventListener('click', () => {
-    if (button === back && isFollowUp) {
-      // Keep the draft in the same card; returning to the topic list does not erase it.
-      followUp.querySelector('input').focus();
-      return;
-    }
-    step(Number(button.dataset.step));
-  });
-}
-
-const printLetter = document.querySelector('#print-letter');
+guidance.querySelector('[data-step]').addEventListener('click', () => {
+  flows.first.stage = 'symptoms';
+  show();
+});
+back.addEventListener('click', () => {
+  flows[mode].stage = mode === 'reply' ? 'bank-reply' : 'guidance';
+  show();
+});
 
 function preparePrint() {
-  const valid = !forms[2].hidden && draft.value.trim() !== '';
+  const valid = !letter.hidden && draft.value.trim() !== '';
   document.body.classList.toggle('print-letter-only', valid);
   printLetter.textContent = valid ? draft.value : '';
 }
@@ -129,40 +143,50 @@ document.querySelector('#print').addEventListener('click', () => {
     draft.focus();
     return;
   }
+  state.textContent = '';
   preparePrint();
   window.print();
 });
 
-function clear() {
-  forms[0].reset();
-  forms[1].reset();
-  followUp.reset();
-  clearPrint();
-  followStatus.textContent = '';
-  followStatus.hidden = true;
-  isFollowUp = false;
-  back.textContent = 'Wstecz';
-  notes.value = '';
-  draft.value = '';
-  draftKey = null;
-  draftBaseline = '';
-  document.querySelector('#starter-notes').open = false;
-  document.querySelector('#extra-topics').open = false;
-  state.textContent = '';
+function resetFlow(target) {
+  if (target === 'first') {
+    symptoms.reset();
+    guidance.reset();
+    document.querySelector('#starter-notes').open = false;
+    document.querySelector('#extra-topics').open = false;
+    flows.first = fresh('symptoms');
+  } else {
+    followUp.reset();
+    followStatus.textContent = '';
+    flows.reply = fresh('bank-reply');
+  }
 }
-
+function resetPage() {
+  resetFlow('first');
+  resetFlow('reply');
+  draft.value = '';
+  mode = modeFromLocation();
+}
 document.querySelector('#reset').addEventListener('click', () => {
-  clear();
-  step(0);
+  resetFlow(mode);
+  draft.value = '';
+  show();
 });
 
+window.addEventListener('hashchange', () => {
+  if (!['', '#first-letter', '#bank-reply'].includes(location.hash)) return;
+  const next = modeFromLocation();
+  if (next === mode) return;
+  mode = next;
+  show({ switching: true });
+});
 window.addEventListener('pageshow', event => {
   if (event.persisted) {
-    clear();
-    step(0);
+    resetPage();
+    show({ focus: false });
   }
 });
-clear();
-document.querySelector("#fallback").hidden = true;
-document.querySelector(".steps").hidden = false;
-forms[0].hidden = false;
+resetPage();
+document.querySelector('#fallback').hidden = true;
+switchLink.hidden = false;
+show({ focus: mode === 'reply', switching: mode === 'reply' });

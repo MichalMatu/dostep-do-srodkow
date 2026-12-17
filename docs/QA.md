@@ -49,3 +49,19 @@ Przy edytorze jest jedna główna akcja: „Drukuj pismo”. PDF można
 zapisać w oknie drukowania przeglądarki. Wstecz i reset są akcjami
 pomocniczymi. Testy pobierania TXT i schowka opisane wyżej dotyczą
 poprzednich wersji aplikacji.
+
+## Przegląd ścieżek przed i po odpowiedzi banku
+
+- Problem: link „Mam odpowiedź banku” przewijał stronę do drugiego formularza,
+  lecz jego wynik pokazywał się wewnątrz kreatora pierwszego pisma z jego
+  krokami. „Wstecz” jedynie przenosiło fokus i nie zamykało szkicu.
+- Rozwiązanie: link otwiera osobny widok w tym samym adresie (fragment
+  `#bank-reply`). Widać tylko pytania uzupełniające i osobno nazwany szkic.
+  Brak odpowiedzi na reklamację ma odrębną wskazówkę w źródłach.
+- Edycje obu szkiców pozostają rozdzielone w pamięci otwartej karty.
+  Cofnięcie, ponowne wejście i przełączenie ścieżki nie zamieniają pism.
+  Reset dotyczy bieżącej ścieżki; odświeżenie czyści obie.
+- Sprawdzamy pięć objawów, dwie ścieżki na 320/390/768/1440 px, bezpośredni
+  link, cofanie przeglądarką, fokus, brak poziomego przewijania, druk
+  zmienionej treści, niezależne szkice i odrzucenie zastąpienia edycji.
+  Test nie zastępuje badań z użytkownikami ani odbioru z czytnikiem ekranu.

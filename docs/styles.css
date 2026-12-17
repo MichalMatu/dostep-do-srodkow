@@ -60,8 +60,10 @@ h1 {
   max-width: 23ch;
   text-wrap: balance;
 }
-.wide-break { display: none; }
-.urgent-entry { margin: 0 0 12px; }
+
+.urgent-entry { margin: 10px 0 12px; }
+[hidden].urgent-entry, .mast a[hidden] { display: none; }
+h1 + .urgent-entry[hidden] + .grid { margin-top: 12px; }
 .urgent-entry a {
   display: flex;
   align-items: center;
@@ -195,8 +197,10 @@ button:disabled { border-color: var(--line); background: var(--hover); color: va
   font-weight: 650;
 }
 .muted { color: var(--muted); margin-top: 0; }
-.checklist, .handoff { margin-top: 8px; padding-left: 24px; }
-.checklist li, .handoff li { margin-bottom: 6px; }
+.checklist { margin-top: 8px; padding-left: 24px; }
+.checklist li { margin-bottom: 6px; }
+.handoff { margin: 8px 0 12px; }
+.deadline-note { margin: 12px 0 0; font-size: .9rem; }
 #guidance fieldset { margin-top: 16px; }
 #guidance legend { font-weight: 680; }
 details { margin-top: 12px; }
@@ -221,14 +225,14 @@ label[for] { display: block; margin: 8px 0 4px; font-weight: 680; }
 .status:empty { margin: 0; }
 .letter-tools { gap: 4px 12px; }
 .letter-tools button { padding-inline: 0; }
-.next-note { border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: 0; }
+
 
 .sources { max-width: 75ch; border-top: 1px solid var(--line); padding-block: 24px; margin-top: 32px; }
 .sources h2 { font-size: 1.4rem; }
 .sources ul { padding-left: 20px; }
 .sources li + li { margin-top: 4px; }
 
-main:has(.steps li[aria-current="step"]:not(:first-child)) > h1 {
+main[data-stage]:not([data-stage="symptoms"]) > h1 {
   margin-top: 20px;
   max-width: none;
   font-size: clamp(1.55rem, 3.2vw, 2rem);
@@ -236,7 +240,7 @@ main:has(.steps li[aria-current="step"]:not(:first-child)) > h1 {
 }
 
 @media (min-width: 56rem) {
-  .grid { grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem); gap: 24px; }
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem); gap: 24px; margin-top: 14px; }
   .urgent-entry { display: none; }
 }
 @media (max-width: 35rem) {
@@ -247,7 +251,7 @@ main:has(.steps li[aria-current="step"]:not(:first-child)) > h1 {
 }
 @media (max-width: 23.75rem) {
   .mast-inner { column-gap: 10px; }
-  .mast a { min-height: 40px; }
+  .mast a { min-height: 44px; }
   .mast a:not(.brand) { font-size: .8rem; }
   .brand { gap: 5px; font-size: .85rem; }
   .brand img { flex-basis: 20px; width: 20px; height: 20px; }
